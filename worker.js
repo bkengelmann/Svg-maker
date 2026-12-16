@@ -1,5 +1,5 @@
 /* Snip worker: traces off the main thread so the screen stays smooth. */
-importScripts('vendor/potrace.js?v=1', 'engine.js?v=1');
+importScripts('vendor/potrace.js?v=2', 'engine.js?v=2');
 var img = null;
 self.onmessage = function (e) {
   var m = e.data;

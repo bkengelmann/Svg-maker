@@ -51,3 +51,15 @@ im=Image.new('RGBA',(800,800),(0,0,0,0)); d=ImageDraw.Draw(im)
 d.rounded_rectangle((100,200,700,600),radius=80,fill=(30,90,200,255)); d.text((170,300),'CUT',fill=(255,255,255,255),font=font(200))
 im.save(out+'sticker.png')
 print('ok')
+# 6 mascot logo: blue outline, yellow fill, white details inside (eye, teeth,
+# a white gap between outline and fill) and a mouth open to the background
+im=Image.new('RGB',(1000,900),'white'); d=ImageDraw.Draw(im)
+blue=(32,96,160); yel=(224,196,40)
+d.polygon([(200,700),(300,300),(520,120),(820,150),(880,420),(760,760),(420,820)],fill=blue)
+d.polygon([(260,680),(350,330),(530,170),(780,200),(830,420),(720,720),(430,770)],fill='white')   # white gap ring
+d.polygon([(290,660),(370,350),(540,200),(760,225),(800,420),(700,700),(440,745)],fill=yel)
+d.ellipse((560,300,680,400),fill=blue); d.ellipse((575,312,665,388),fill='white'); d.ellipse((610,330,650,370),fill=blue)  # eye
+d.polygon([(330,560),(520,520),(500,600),(360,620)],fill=blue); d.polygon([(350,575),(500,545),(485,590),(370,605)],fill='white')  # teeth
+d.polygon([(0,430),(330,470),(320,520),(0,520)],fill='white')   # mouth open to the outside
+d.ellipse((900,800,930,830),fill=blue)
+im=im.filter(ImageFilter.GaussianBlur(0.9)); im.save(out+'mascot.jpg',quality=80)

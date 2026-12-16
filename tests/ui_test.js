@@ -123,6 +123,18 @@ function validSvg(p, txt) { return p.evaluate((t) => { const d = new DOMParser()
   await p.tap('#modeSeg button[data-mode=multi]'); await settle(p);
   const sws = await p.$$eval('.sw i', e => e.map(x => x.style.background));
   ok(sws.length === 2, 'phone: cat in colors = ' + sws.length + ' layers (body + eyes, no edge ring)');
+  // white inside the picture stays, outside background goes (Brian's jackrabbit)
+  await pick(p, 'mascot.jpg'); await p.tap('#colMinus'); await settle(p);
+  let mw = await p.$$eval('.sw i', e => e.map(x => x.style.background));
+  ok(mw.length === 3 && mw.some(c => /254|255/.test(c)), 'phone: mascot keeps inside white as a layer: ' + mw.join(' '));
+  ok(await p.isVisible('#keepInner'), 'phone: keep inside option shows');
+  await p.uncheck('#keepInner'); await settle(p);
+  mw = await p.$$eval('.sw i', e => e.length); ok(mw === 2, 'phone: untick keep inside -> ' + mw + ' layers');
+  await p.check('#keepInner'); await settle(p);
+  await p.uncheck('#skipBg'); await settle(p);
+  ok(!(await p.isVisible('#keepInner')), 'phone: keep inside hides when background is kept');
+  await p.check('#skipBg'); await settle(p);
+  await p.screenshot({ path: SH + 'phone-mascot.png' });
   await p.evaluate(() => document.querySelector('#panel').scrollIntoView());
   await p.screenshot({ path: SH + 'phone-controls.png', fullPage: true });
   ok(p.errs.length === 0, 'phone: no console errors ' + p.errs.join(' | '));

@@ -382,6 +382,7 @@
     bgTol: 30,            // background match for 'shape'
     colors: 4,            // multi
     skipBg: true,         // multi: leave out the background colour
+    keepInner: true,      // multi: keep that colour where it is closed inside the picture
     stacked: false,       // multi: each layer fills in under the ones above
     cleanup: 0.06,        // inches: drop pieces/holes smaller than this across
     smooth: 4,            // 0..10
@@ -420,7 +421,32 @@
         }
         // the main background colour, plus any other colour that also runs along
         // much of the edge (a shaded or gradient background splits into two)
-        if (bgc >= 0) order = order.filter(function (c2) { return c2 !== bgc && !(counts[c2] >= 0.25 * tot && order.length > 2); });
+        if (bgc >= 0) {
+          var removed = order.filter(function (c2) { return c2 === bgc || (counts[c2] >= 0.25 * tot && order.length > 2); });
+          order = order.filter(function (c2) { return removed.indexOf(c2) < 0; });
+          // Only the background that reaches the edge goes. The same colour
+          // closed inside the picture (an eye highlight, teeth, a white gap
+          // between outline and fill) stays as its own layer.
+          var isRem = new Uint8Array(kk + 1);
+          removed.forEach(function (c2) { isRem[c2] = 1; });
+          var bgAt = function (p) { var a4 = q.assign[p]; return a4 < 0 || isRem[a4] === 1; };
+          var outside = new Uint8Array(w * h), st = new Int32Array(w * h), sp2 = 0;
+          var push = function (p) { if (!outside[p] && bgAt(p)) { outside[p] = 1; st[sp2++] = p; } };
+          for (x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+          for (y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+          while (sp2) {
+            var p5 = st[--sp2], px5 = p5 % w;
+            if (px5 > 0) push(p5 - 1); if (px5 < w - 1) push(p5 + 1);
+            if (p5 >= w) push(p5 - w); if (p5 < w * h - w) push(p5 + w);
+          }
+          var inner = masks[bgc], innerN = 0;
+          for (i = 0; i < w * h; i++) {
+            if (inner[i] && outside[i]) inner[i] = 0;
+            if (inner[i]) innerN++;
+          }
+          areas[bgc] = innerN;
+          if (innerN && o.keepInner) order.push(bgc);
+        }
       }
       order.sort(function (a3, b3) { return areas[b3] - areas[a3]; }); // biggest first = bottom layer
       for (i = 0; i < order.length; i++) {

@@ -12,7 +12,7 @@
   };
 
   var S = {
-    mode: 'one', cut: 'dark', threshold: -1, bgTol: 30, colors: 4, skipBg: true, stacked: false,
+    mode: 'one', cut: 'dark', threshold: -1, bgTol: 30, colors: 4, skipBg: true, keepInner: true, stacked: false,
     clean: 3, smooth: 4, weight: 0, widthIn: 4, unit: 'in'
   };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) if (k in S && k !== 'threshold') S[k] = saved[k]; } catch (e) {}
@@ -23,7 +23,7 @@
 
   // ---------- worker ----------
   try {
-    worker = new Worker('worker.js?v=1');
+    worker = new Worker('worker.js?v=2');
     worker.onmessage = function (e) { workerOK = true; onResult(e.data.id, e.data.res); };
     worker.onerror = function () { worker = null; if (img) run(true); };
   } catch (e) { worker = null; }
@@ -31,7 +31,7 @@
 
   function opts() {
     return {
-      mode: S.mode, cut: S.cut, threshold: S.threshold, bgTol: S.bgTol, colors: S.colors, skipBg: S.skipBg,
+      mode: S.mode, cut: S.cut, threshold: S.threshold, bgTol: S.bgTol, colors: S.colors, skipBg: S.skipBg, keepInner: S.keepInner,
       stacked: S.stacked, cleanup: CLEAN[S.clean], smooth: S.smooth, weight: S.weight, widthIn: S.widthIn,
       name: fileName()
     };
@@ -222,7 +222,8 @@
 
   $('colMinus').addEventListener('click', function () { if (S.colors > 2) { S.colors--; syncUI(); persist(); run(); } });
   $('colPlus').addEventListener('click', function () { if (S.colors < 6) { S.colors++; syncUI(); persist(); run(); } });
-  $('skipBg').addEventListener('change', function () { S.skipBg = this.checked; persist(); run(); });
+  $('skipBg').addEventListener('change', function () { S.skipBg = this.checked; $('keepInnerRow').hidden = !S.skipBg; persist(); run(); });
+  $('keepInner').addEventListener('change', function () { S.keepInner = this.checked; persist(); run(); });
   $('stacked').addEventListener('change', function () { S.stacked = this.checked; persist(); run(); });
 
   function sizeInput(id, isH) {
@@ -249,7 +250,7 @@
     $('thrGroup').hidden = S.cut === 'shape'; $('tolGroup').hidden = S.cut !== 'shape';
     $('cutHelp').textContent = CUT_HELP[S.cut];
     $('tol').value = S.bgTol; $('clean').value = S.clean; $('smooth').value = S.smooth; $('weight').value = S.weight;
-    $('colOut').textContent = S.colors; $('skipBg').checked = S.skipBg; $('stacked').checked = S.stacked;
+    $('colOut').textContent = S.colors; $('skipBg').checked = S.skipBg; $('keepInner').checked = S.keepInner !== false; $('keepInnerRow').hidden = !S.skipBg; $('stacked').checked = S.stacked;
     $('cleanVal').textContent = S.unit === 'cm' && S.clean ? (CLEAN[S.clean] * 25.4).toFixed(1) + ' mm' : CLEAN_IN[S.clean];
     $('weightVal').textContent = S.weight === 0 ? 'As drawn' : (S.weight > 0 ? 'Bolder +' + S.weight : 'Thinner ' + S.weight);
     if (last && !last.error) {

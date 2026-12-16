@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -99,6 +99,7 @@
         <div class="swatches" id="swatches"></div>
       </div>
       <label class="check"><input type="checkbox" id="skipBg" checked><span>Leave out the background</span></label>
+      <label class="check sub" id="keepInnerRow"><input type="checkbox" id="keepInner" checked><span>Keep that color inside the picture <em>(like white eyes or teeth)</em></span></label>
       <label class="check"><input type="checkbox" id="stacked"><span>Stack layers <em>(each layer fills in under the ones on top, so no gaps show)</em></span></label>
     </div>
 
@@ -150,8 +151,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="vendor/potrace.js?v=1"></script>
-<script src="engine.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="vendor/potrace.js?v=2"></script>
+<script src="engine.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
