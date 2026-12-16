@@ -1,0 +1,3 @@
+globalThis.self = globalThis; require('../vendor/potrace.js'); const E = require('../engine.js'); const fs=require('fs');
+function load(n){ const b=fs.readFileSync(__dirname+'/samples/'+n+'.rgba'); const w=b.readUInt32LE(0),h=b.readUInt32LE(4); return {width:w,height:h,data:new Uint8ClampedArray(b.buffer,b.byteOffset+8,w*h*4)}; }
+for (const n of ['silhouette','photo','sticker','logo']) for (const k of [2,3,4,5]) { const r=E.process(load(n),{mode:'multi',colors:k}); console.log(n,k,r.ms+'ms',r.layers.map(l=>l.color+':'+l.pieces).join(' ')); if(n==='silhouette'&&k===3) fs.writeFileSync(__dirname+'/out/cat_multi3.svg',r.svg); }

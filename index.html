@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snip">
+<meta name="theme-color" content="#174a3e">
+<meta name="description" content="Turn a picture into an SVG cut file for Cricut Design Space.">
+<title>Snip · picture to cut file</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <div>
+      <h1>Snip</h1>
+      <p class="tag">Picture in, cut file out</p>
+    </div>
+  </div>
+  <button id="newBtn" class="ghost" hidden>New picture</button>
+</header>
+
+<main class="layout">
+  <section class="stage card" id="stage">
+    <!-- empty state -->
+    <div id="empty" class="empty">
+      <div class="drop" id="drop">
+        <svg viewBox="0 0 64 64" class="drop-ico" aria-hidden="true"><rect x="8" y="12" width="48" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="23" cy="26" r="5" fill="currentColor"/><path d="M12 48l14-14 9 9 7-7 10 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+        <label class="btn primary big" for="file">Choose a picture</label>
+        <input type="file" id="file" accept="image/*" hidden>
+        <p class="hint desk-only">or drag one here, or paste it with <kbd id="pasteKey">Ctrl</kbd>+<kbd>V</kbd></p>
+        <p class="hint touch-only">from your photos, camera or files</p>
+        <button id="sampleBtn" class="link">Try it with a sample picture</button>
+      </div>
+      <p class="fine">Simple pictures work best: logos, silhouettes, clip art, text and drawings with clear edges. Your picture stays on this device.</p>
+    </div>
+
+    <!-- result -->
+    <div id="result" class="result" hidden>
+      <div class="viewbar">
+        <div class="seg small" role="tablist" id="viewSeg">
+          <button data-v="cut" class="on">Cut file</button>
+          <button data-v="orig">Original</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="mat" id="mat">
+        <div class="preview" id="preview"></div>
+        <img id="origImg" alt="Original picture" hidden>
+        <div class="busy" id="busy" hidden><span></span></div>
+      </div>
+      <p class="warn" id="warn" hidden></p>
+    </div>
+  </section>
+
+  <section class="panel card" id="panel" hidden>
+    <div class="group">
+      <h2>Style</h2>
+      <div class="seg" id="modeSeg">
+        <button data-mode="one" class="on">One color</button>
+        <button data-mode="multi">Several colors</button>
+      </div>
+    </div>
+
+    <div id="oneOpts">
+      <div class="group">
+        <h2>Cut out</h2>
+        <div class="seg three" id="cutSeg">
+          <button data-cut="dark" class="on">Dark parts</button>
+          <button data-cut="light">Light parts</button>
+          <button data-cut="shape">Whole shape</button>
+        </div>
+        <p class="sub" id="cutHelp">Keeps the dark parts of the picture, like black text on white.</p>
+      </div>
+      <div class="group" id="thrGroup">
+        <div class="row"><h2>Darkness cutoff</h2><button class="chip" id="autoBtn">Auto</button></div>
+        <input type="range" id="thr" min="10" max="245" value="128">
+        <div class="scale"><span>Less</span><span>More</span></div>
+      </div>
+      <div class="group" id="tolGroup" hidden>
+        <h2>Background match</h2>
+        <input type="range" id="tol" min="8" max="80" value="30">
+        <div class="scale"><span>Exact</span><span>Loose</span></div>
+      </div>
+    </div>
+
+    <div id="multiOpts" hidden>
+      <div class="group">
+        <div class="row"><h2>Colors</h2>
+          <div class="stepper"><button id="colMinus" aria-label="Fewer colors">−</button><output id="colOut">4</output><button id="colPlus" aria-label="More colors">+</button></div>
+        </div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="skipBg" checked><span>Leave out the background</span></label>
+      <label class="check"><input type="checkbox" id="stacked"><span>Stack layers <em>(each layer fills in under the ones on top, so no gaps show)</em></span></label>
+    </div>
+
+    <div class="group">
+      <div class="row"><h2>Clean up tiny bits</h2><span class="val" id="cleanVal"></span></div>
+      <input type="range" id="clean" min="0" max="10" value="2">
+      <div class="scale"><span>Keep all</span><span>Remove more</span></div>
+    </div>
+    <div class="group">
+      <div class="row"><h2>Smooth edges</h2></div>
+      <input type="range" id="smooth" min="0" max="10" value="4">
+      <div class="scale"><span>Sharp</span><span>Smooth</span></div>
+    </div>
+    <div class="group">
+      <div class="row"><h2>Line thickness</h2><span class="val" id="weightVal">As drawn</span></div>
+      <input type="range" id="weight" min="-3" max="4" value="0">
+      <div class="scale"><span>Thinner</span><span>Bolder</span></div>
+    </div>
+
+    <div class="group">
+      <div class="row"><h2>Size</h2>
+        <div class="seg tiny" id="unitSeg"><button data-u="in" class="on">in</button><button data-u="cm">cm</button></div>
+      </div>
+      <div class="size">
+        <label>Width <input type="text" inputmode="decimal" id="wIn" value="4"></label>
+        <span class="x">×</span>
+        <label>Height <input type="text" inputmode="decimal" id="hIn" value=""></label>
+      </div>
+    </div>
+
+    <div class="group save">
+      <label class="fname">File name <input type="text" id="fname" value="cut file" autocomplete="off" spellcheck="false"></label>
+      <button class="btn primary big" id="saveBtn">Save SVG</button>
+      <p class="sub" id="saveHelp"></p>
+      <button class="link small" id="dlBtn" hidden>Download instead</button>
+    </div>
+
+    <details class="how">
+      <summary>Using it in Cricut Design Space</summary>
+      <ol>
+        <li>In Design Space, tap <b>Upload</b>, then <b>Upload Image</b>.</li>
+        <li>Pick the saved <b>.svg</b> file (on iPhone it's in the Files app where you saved it).</li>
+        <li>Name it, tap <b>Upload</b>, select it and <b>Add to Canvas</b>.</li>
+        <li>It comes in at the size you set here. Each color becomes its own layer.</li>
+      </ol>
+    </details>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/potrace.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
