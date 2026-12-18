@@ -1,4 +1,4 @@
-const CACHE = 'snip-v2-op1';
+const CACHE = 'snip-v2-op2';
 const FILES = ['./', 'index.html', 'style.css?v=2', 'app.js?v=2', 'engine.js?v=2', 'worker.js?v=2', 'vendor/potrace.js?v=2',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'samples/sample.jpg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
